@@ -101,9 +101,24 @@
         .form-row {
             display: flex;
             gap: 15px;
+            flex-wrap: wrap;
         }
 
-        .form-row .form-group { flex: 1; }
+        .form-row .form-group { flex: 1; min-width: 200px; }
+
+        .time-note {
+            background-color: #f3ebfa;
+            border: 1px dashed var(--primary-color);
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 13.5px;
+            margin-bottom: 15px;
+            color: #4a2c6b;
+        }
+        .time-note ul {
+            margin: 5px 0 0 0;
+            padding-left: 20px;
+        }
 
         button.btn-submit {
             background-color: var(--primary-color);
@@ -117,6 +132,25 @@
         }
 
         button.btn-submit:hover { background-color: var(--primary-hover); }
+
+        .btn-sm {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .btn-nav-day {
+            background-color: #e0d0f5;
+            color: var(--primary-color);
+            padding: 9px 12px;
+            border: 1px solid #cbb2eb;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-nav-day:hover { background-color: #d1baf2; }
 
         table {
             width: 100%;
@@ -139,6 +173,14 @@
             display: flex;
             gap: 15px;
             margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .daily-picker-group {
+            display: none;
+            align-items: center;
+            gap: 5px;
         }
 
         .badge-frozen { background-color: var(--danger); color: white; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
@@ -149,6 +191,30 @@
             color: var(--primary-color);
             font-weight: bold;
             padding: 10px;
+        }
+
+        /* Modal สำหรับแก้ไขการจอง (Admin) */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-box {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
         }
 
         .admin-section { display: none; }
@@ -169,7 +235,7 @@
             <li>ต้องจองล่วงหน้าอย่างน้อย <strong>7 วันทำการ</strong></li>
             <li>กรุณาตรวจดูตารางการจองก่อนทุกครั้ง (ใครจองก่อนมีสิทธิ์ก่อน ไม่รับจองซ้ำซ้อน)</li>
             <li>หากจองแล้วไม่มาใช้โดยไม่แจ้งล่วงหน้า จะถูกยกเลิกการจองและ<strong>จำกัดสิทธิ์การจองทุกเครื่องมือนาน 1 สัปดาห์</strong></li>
-            <li>เครื่อง <strong>RVA, Texture analyzer และ เครื่องวัดสี Easy match</strong> วันธรรมดาใช้ได้ถึง 16:00 น. และ<strong>ไม่รับจองในวันหยุดเสาร์-อาทิตย์</strong></li>
+            <li>เครื่อง <strong>RVA, Texture analyzer และ เครื่องวัดสี Easy match</strong> วันธรรมดาใช้ได้ตั้งแต่ <strong>08:00 ถึง 16:00 น.</strong> และ<strong>ไม่รับจองในวันหยุดเสาร์-อาทิตย์</strong></li>
             <li>กรุณาปรึกษานักวิทยาศาสตร์หากไม่แน่ใจเกี่ยวกับการใช้งาน</li>
         </ul>
     </div>
@@ -194,9 +260,7 @@
                 </div>
                 <div class="form-group">
                     <label>เครื่องที่ต้องการจอง (เลือกได้ทีละ 1 เครื่อง) *</label>
-                    <select id="equipmentSelect" required>
-                        <!-- Dynamic Population -->
-                    </select>
+                    <select id="equipmentSelect" required></select>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
@@ -212,48 +276,73 @@
                         <input type="time" id="endTime" required>
                     </div>
                 </div>
+
+                <div class="time-note">
+                    <strong>คำอธิบายการระบุเวลา (AM / PM):</strong>
+                    <ul>
+                        <li><strong>AM (00:00 – 11:59 น.):</strong> เริ่มตั้งแต่เที่ยงคืนจนถึง 11 โมง 59 นาทีตอนเช้า</li>
+                        <li><strong>PM (12:00 – 23:59 น.):</strong> เริ่มตั้งแต่เที่ยงวันจนถึง 23 นาฬิกา 59 นาทีตอนกลางคืน</li>
+                    </ul>
+                </div>
+
                 <button type="submit" id="btnSubmitForm" class="btn-submit">ยืนยันการจอง</button>
             </form>
         </div>
 
         <div class="card">
-            <h2>ตารางการใช้งานเครื่องมือ (การจองทั้งหมด)</h2>
+            <h2>ตารางการใช้งานเครื่องมือ</h2>
             <div class="filter-container">
                 <div>
-                    <label>มุมมอง:</label>
-                    <select id="viewFilter" onchange="renderSchedule()">
+                    <label>มุมมองการแสดงผล:</label>
+                    <select id="viewFilter" onchange="handleViewFilterChange()">
                         <option value="all">ทั้งหมด</option>
-                        <option value="month">รายเดือน (เดือนนี้)</option>
+                        <option value="day">รายวัน (เลือกวันที่)</option>
                         <option value="week">รายสัปดาห์ (สัปดาห์นี้)</option>
+                        <option value="month">รายเดือน (เดือนนี้)</option>
                     </select>
                 </div>
+
+                <!-- ตัวเลือกวันที่สำหรับมุมมองรายวัน -->
+                <div id="dailyPickerGroup" class="daily-picker-group">
+                    <div>
+                        <label>เลือกวันที่ต้องการดู:</label>
+                        <div style="display: flex; gap: 5px;">
+                            <button type="button" class="btn-nav-day" onclick="shiftSelectedDate(-1)" title="วันก่อนหน้า">&lt;</button>
+                            <input type="date" id="selectedDateInput" onchange="renderSchedule()" style="width: 150px;">
+                            <button type="button" class="btn-nav-day" onclick="shiftSelectedDate(1)" title="วันถัดไป">&gt;</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div>
                     <label>กรองตามเครื่องมือ:</label>
                     <select id="eqFilter" onchange="renderSchedule()">
                         <option value="all">ทุกเครื่องมือ</option>
                     </select>
                 </div>
-                <div style="margin-left: auto; align-self: flex-end;">
-                    <button onclick="loadOnlineData()" style="padding: 8px 15px; background-color: var(--primary-color); color: white; border: none; border-radius: 4px; cursor: pointer;">🔄 ดึงข้อมูลล่าสุด</button>
+
+                <div style="margin-left: auto;">
+                    <button onclick="loadOnlineData()" style="padding: 10px 15px; background-color: var(--primary-color); color: white; border: none; border-radius: 4px; cursor: pointer;">🔄 ดึงข้อมูลล่าสุด</button>
                 </div>
             </div>
+
             <div id="loadingText" class="loading-status">กำลังดึงข้อมูลออนไลน์...</div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Timestamp</th>
-                        <th>ผู้จอง / สาขา</th>
-                        <th>เบอร์ติดต่อ</th>
-                        <th>เครื่องมือ</th>
-                        <th>ห้อง</th>
-                        <th>วันที่จอง</th>
-                        <th>เวลา</th>
-                    </tr>
-                </thead>
-                <tbody id="scheduleTableBody">
-                    <!-- Data Rows -->
-                </tbody>
-            </table>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>ผู้จอง / สาขา</th>
+                            <th>เบอร์ติดต่อ</th>
+                            <th>เครื่องมือ</th>
+                            <th>ห้อง</th>
+                            <th>วันที่จอง (ว-ด-ป)</th>
+                            <th>เวลา</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleTableBody"></tbody>
+                </table>
+            </div>
         </div>
     </div>
 
@@ -271,18 +360,20 @@
         <div id="adminPanel" class="hidden">
             <div class="card">
                 <h2>การจัดการการจอง (Admin Control)</h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ผู้จอง</th>
-                            <th>เครื่องมือ</th>
-                            <th>วันที่</th>
-                            <th>เวลา</th>
-                            <th>การจัดการ</th>
-                        </tr>
-                    </thead>
-                    <tbody id="adminScheduleBody"></tbody>
-                </table>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ผู้จอง</th>
+                                <th>เครื่องมือ</th>
+                                <th>วันที่ (ว-ด-ป)</th>
+                                <th>เวลา</th>
+                                <th>การจัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminScheduleBody"></tbody>
+                    </table>
+                </div>
             </div>
 
             <div class="card">
@@ -295,28 +386,68 @@
                     </div>
                 </form>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>ชื่อเครื่องมือ</th>
-                            <th>ห้อง</th>
-                            <th>สถานะ</th>
-                            <th>การจัดการ</th>
-                        </tr>
-                    </thead>
-                    <tbody id="adminEquipmentBody"></tbody>
-                </table>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>ชื่อเครื่องมือ</th>
+                                <th>ห้อง</th>
+                                <th>สถานะ</th>
+                                <th>การจัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminEquipmentBody"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<script>
-    // URL Google Apps Script ของคุณ (ใส่เวอร์ชัน /exec ให้เรียบร้อยแล้ว)
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxEIF4dGIHpgkZSlgNhUu8oaWIWyDTl05seGhllvIC6_nwnLR-BctbsUyOSFuM20_n13Q/exec";
+<!-- Modal แก้ไขรายการจองสำหรับ Admin -->
+<div id="editModal" class="modal-overlay">
+    <div class="modal-box">
+        <h3 style="margin-top:0; color: var(--primary-color);">แก้ไขรายละเอียดการจอง</h3>
+        <form id="editBookingForm" onsubmit="submitEditBooking(event)">
+            <input type="hidden" id="editResId">
+            <div class="form-group">
+                <label>ชื่อ-นามสกุล / สาขาวิชา</label>
+                <input type="text" id="editUserName" required>
+            </div>
+            <div class="form-group">
+                <label>เบอร์โทรศัพท์</label>
+                <input type="text" id="editUserPhone" required>
+            </div>
+            <div class="form-group">
+                <label>เครื่องมือ</label>
+                <select id="editEqSelect" required></select>
+            </div>
+            <div class="form-group">
+                <label>วันที่จอง</label>
+                <input type="date" id="editDate" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>เวลาเริ่มต้น</label>
+                    <input type="time" id="editStartTime" required>
+                </div>
+                <div class="form-group">
+                    <label>เวลาสิ้นสุด</label>
+                    <input type="time" id="editEndTime" required>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="submit" id="btnSaveEdit" class="btn-submit">บันทึกการเปลี่ยนแปลง</button>
+                <button type="button" onclick="closeEditModal()" class="btn-submit" style="background-color: #888;">ยกเลิก</button>
+            </div>
+        </form>
+    </div>
+</div>
 
-    // รายการเครื่องมือ 50 รายการ
+<script>
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyDesGzQ1qvtRcgv99XZTaBXpBLsmtJV2NSX0BkISw/exec";
+
     let equipments = [
         {id: 1, name: "เครื่องย่อย+กลั่นโปรตีน", room: "720", isFrozen: false},
         {id: 2, name: "เครื่องสกัดไขมัน", room: "720", isFrozen: false},
@@ -373,9 +504,21 @@
     let reservations = [];
 
     window.onload = function() {
+        // ตั้งค่าวันที่เริ่มต้นให้ช่องเลือกดูรายวันเป็นวันปัจจุบัน
+        const todayStr = new Date().toISOString().split('T')[0];
+        document.getElementById('selectedDateInput').value = todayStr;
+
         populateEquipmentDropdowns();
         loadOnlineData();
     };
+
+    // ฟังก์ชันแปลงวันที่จาก YYYY-MM-DD เป็น DD-MM-YYYY
+    function formatDateTH(dateStr) {
+        if (!dateStr) return "";
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
 
     async function loadOnlineData() {
         document.getElementById('loadingText').style.display = 'block';
@@ -419,8 +562,11 @@
     function populateEquipmentDropdowns() {
         const select = document.getElementById('equipmentSelect');
         const filterSelect = document.getElementById('eqFilter');
+        const editSelect = document.getElementById('editEqSelect');
+
         select.innerHTML = '';
         filterSelect.innerHTML = '<option value="all">ทุกเครื่องมือ</option>';
+        editSelect.innerHTML = '';
 
         equipments.forEach(eq => {
             if (!eq.isFrozen) {
@@ -429,10 +575,16 @@
                 opt.innerText = `[ห้อง ${eq.room}] ${eq.name}`;
                 select.appendChild(opt);
             }
+
             let filterOpt = document.createElement('option');
             filterOpt.value = eq.id;
             filterOpt.innerText = `${eq.name} (ห้อง ${eq.room})`;
             filterSelect.appendChild(filterOpt);
+
+            let editOpt = document.createElement('option');
+            editOpt.value = eq.id;
+            editOpt.innerText = `[ห้อง ${eq.room}] ${eq.name}`;
+            editSelect.appendChild(editOpt);
         });
     }
 
@@ -446,6 +598,21 @@
             }
         }
         return curDate;
+    }
+
+    // ตรวจสอบเงื่อนไขเครื่องพิเศษ (RVA, Texture analyzer, Easy match)
+    function validateSpecialEquipment(eqName, bookDate, startTime, endTime) {
+        const isSpecialEq = /RVA|Texture analyzer|Easy match/i.test(eqName);
+        if (!isSpecialEq) return null;
+
+        const dayOfWeek = bookDate.getDay();
+        if (dayOfWeek === 0 || dayOfWeek === 6) {
+            return `เครื่องมือ "${eqName}" ไม่เปิดให้จองในวันหยุดเสาร์-อาทิตย์`;
+        }
+        if (startTime < "08:00" || endTime > "16:00") {
+            return `เครื่องมือ "${eqName}" สามารถใช้งานได้เฉพาะช่วงเวลา 08:00 ถึง 16:00 น. ในวันธรรมดาเท่านั้น`;
+        }
+        return null;
     }
 
     async function handleBookingSubmit(e) {
@@ -471,18 +638,10 @@
         }
 
         // 2. เงื่อนไขเครื่องพิเศษ
-        const isSpecialEq = /RVA|Texture analyzer|Easy match/i.test(eq.name);
-        const dayOfWeek = bookDate.getDay();
-
-        if (isSpecialEq) {
-            if (dayOfWeek === 0 || dayOfWeek === 6) {
-                alert(`เครื่องมือ "${eq.name}" ไม่เปิดให้จองในวันหยุดเสาร์-อาทิตย์`);
-                return;
-            }
-            if (endTime > "16:00") {
-                alert(`เครื่องมือ "${eq.name}" สามารถใช้งานได้ไม่เกิน 16:00 น. ในวันธรรมดา`);
-                return;
-            }
+        const specialError = validateSpecialEquipment(eq.name, bookDate, startTime, endTime);
+        if (specialError) {
+            alert(specialError);
+            return;
         }
 
         if (startTime >= endTime) {
@@ -524,6 +683,7 @@
         try {
             await fetch(GOOGLE_SCRIPT_URL, {
                 method: "POST",
+                mode: "no-cors",
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
                 body: JSON.stringify(newBooking)
             });
@@ -540,10 +700,33 @@
         }
     }
 
+    // จัดการเมื่อเปลี่ยนมุมมองการแสดงผล (ทั้งหมด / รายวัน / รายสัปดาห์ / รายเดือน)
+    function handleViewFilterChange() {
+        const viewFilter = document.getElementById('viewFilter').value;
+        const dailyGroup = document.getElementById('dailyPickerGroup');
+        if (viewFilter === 'day') {
+            dailyGroup.style.display = 'flex';
+        } else {
+            dailyGroup.style.display = 'none';
+        }
+        renderSchedule();
+    }
+
+    // ปุ่มเลื่อนวันที่ในมุมมองรายวัน (-1 วัน หรือ +1 วัน)
+    function shiftSelectedDate(daysOffset) {
+        const dateInput = document.getElementById('selectedDateInput');
+        if (!dateInput.value) return;
+        const current = new Date(dateInput.value);
+        current.setDate(current.getDate() + daysOffset);
+        dateInput.value = current.toISOString().split('T')[0];
+        renderSchedule();
+    }
+
     function renderSchedule() {
         const tbody = document.getElementById('scheduleTableBody');
         const viewFilter = document.getElementById('viewFilter').value;
         const eqFilter = document.getElementById('eqFilter').value;
+        const selectedDate = document.getElementById('selectedDateInput').value;
         tbody.innerHTML = '';
 
         let filtered = reservations.filter(res => {
@@ -552,21 +735,26 @@
             const resDate = new Date(res.date);
             const now = new Date();
 
-            if (viewFilter === 'month') {
+            if (viewFilter === 'day') {
+                return res.date === selectedDate;
+            } else if (viewFilter === 'month') {
                 return resDate.getMonth() === now.getMonth() && resDate.getFullYear() === now.getFullYear();
             } else if (viewFilter === 'week') {
                 const firstDayOfWeek = new Date(now.setDate(now.getDate() - now.getDay()));
+                firstDayOfWeek.setHours(0,0,0,0);
                 const lastDayOfWeek = new Date(firstDayOfWeek);
                 lastDayOfWeek.setDate(lastDayOfWeek.getDate() + 6);
+                lastDayOfWeek.setHours(23,59,59,999);
                 return resDate >= firstDayOfWeek && resDate <= lastDayOfWeek;
             }
             return true;
         });
 
+        // เรียงตามวันที่จองและเวลาเริ่มต้น (หรือ Timestamp)
         filtered.sort((a,b) => b.id - a.id);
 
         if (filtered.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">ไม่พบข้อมูลการจอง</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">ไม่พบข้อมูลการจองในช่วงเวลาที่เลือก</td></tr>';
             return;
         }
 
@@ -578,13 +766,14 @@
                 <td>${res.phone}</td>
                 <td>${res.eqName}</td>
                 <td>${res.room}</td>
-                <td>${res.date}</td>
+                <td><strong>${formatDateTH(res.date)}</strong></td>
                 <td>${res.startTime} - ${res.endTime} น.</td>
             `;
             tbody.appendChild(tr);
         });
     }
 
+    // --- ระบบ Admin ---
     function loginAdmin() {
         const pass = document.getElementById('adminPasswordInput').value;
         if (pass === 'admin712/6') {
@@ -599,15 +788,20 @@
     function renderAdminView() {
         const adminSubBody = document.getElementById('adminScheduleBody');
         adminSubBody.innerHTML = '';
-        reservations.forEach(res => {
+        
+        // เรียงรายการล่าสุดขึ้นก่อน
+        const sortedRes = [...reservations].sort((a,b) => b.id - a.id);
+
+        sortedRes.forEach(res => {
             let tr = document.createElement('tr');
             tr.innerHTML = `
                 <td>${res.name} (${res.phone})</td>
                 <td>${res.eqName} (ห้อง ${res.room})</td>
-                <td>${res.date}</td>
-                <td>${res.startTime} - ${res.endTime}</td>
+                <td>${formatDateTH(res.date)}</td>
+                <td>${res.startTime} - ${res.endTime} น.</td>
                 <td>
-                    <button onclick="deleteBooking(${res.id})" style="color:red; cursor:pointer;">ลบการจอง</button>
+                    <button class="btn-sm" onclick="openEditModal(${res.id})" style="background-color: var(--warning); color: white; margin-right: 5px;">แก้ไข</button>
+                    <button class="btn-sm" onclick="deleteBooking(${res.id})" style="background-color: var(--danger); color: white;">ลบ</button>
                 </td>
             `;
             adminSubBody.appendChild(tr);
@@ -623,12 +817,98 @@
                 <td>${eq.room}</td>
                 <td>${eq.isFrozen ? '<span class="badge-frozen">ระงับ (เสีย)</span>' : '<span class="badge-active">พร้อมใช้งาน</span>'}</td>
                 <td>
-                    <button onclick="toggleFreezeEquipment(${eq.id})" style="cursor:pointer;">${eq.isFrozen ? 'ปลดระงับ' : 'Freeze (เสีย)'}</button>
-                    <button onclick="deleteEquipment(${eq.id})" style="color:red; cursor:pointer;">ลบเครื่องมือ</button>
+                    <button class="btn-sm" onclick="toggleFreezeEquipment(${eq.id})" style="background-color: #6c757d; color: white; margin-right: 5px;">${eq.isFrozen ? 'ปลดระงับ' : 'Freeze (เสีย)'}</button>
+                    <button class="btn-sm" onclick="deleteEquipment(${eq.id})" style="background-color: var(--danger); color: white;">ลบเครื่องมือ</button>
                 </td>
             `;
             adminEqBody.appendChild(tr);
         });
+    }
+
+    // เปิดหน้าต่างแก้ไขการจองสำหรับ Admin
+    function openEditModal(id) {
+        const res = reservations.find(r => r.id === id);
+        if (!res) return;
+
+        document.getElementById('editResId').value = res.id;
+        document.getElementById('editUserName').value = res.name;
+        document.getElementById('editUserPhone').value = res.phone;
+        document.getElementById('editEqSelect').value = res.equipmentId;
+        document.getElementById('editDate').value = res.date;
+        document.getElementById('editStartTime').value = res.startTime;
+        document.getElementById('editEndTime').value = res.endTime;
+
+        document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').style.display = 'none';
+    }
+
+    // บันทึกการแก้ไขจาก Admin
+    async function submitEditBooking(e) {
+        e.preventDefault();
+
+        const id = parseInt(document.getElementById('editResId').value);
+        const oldRes = reservations.find(r => r.id === id);
+        const eqId = parseInt(document.getElementById('editEqSelect').value);
+        const eq = equipments.find(item => item.id === eqId);
+        const dateStr = document.getElementById('editDate').value;
+        const startTime = document.getElementById('editStartTime').value;
+        const endTime = document.getElementById('editEndTime').value;
+
+        if (startTime >= endTime) {
+            alert("เวลาเริ่มต้นต้องก่อนเวลาสิ้นสุด");
+            return;
+        }
+
+        // ตรวจสอบจองซ้ำ (ยกเว้นรายการตัวเองที่กำลังแก้ไข)
+        const isOverlap = reservations.some(res => {
+            if (res.id !== id && res.equipmentId === eqId && res.date === dateStr) {
+                return (startTime < res.endTime && endTime > res.startTime);
+            }
+            return false;
+        });
+
+        if (isOverlap) {
+            alert("ช่วงเวลาดังกล่าวซ้ำซ้อนกับการจองอื่นที่มีอยู่แล้ว");
+            return;
+        }
+
+        const btnSave = document.getElementById('btnSaveEdit');
+        btnSave.disabled = true;
+        btnSave.innerText = "กำลังบันทึก...";
+
+        const updatedBooking = {
+            action: "editReservation",
+            id: id,
+            timestamp: oldRes.timestamp,
+            name: document.getElementById('editUserName').value,
+            phone: document.getElementById('editUserPhone').value,
+            equipmentId: eq.id,
+            eqName: eq.name,
+            room: eq.room,
+            date: dateStr,
+            startTime: startTime,
+            endTime: endTime
+        };
+
+        try {
+            await fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(updatedBooking)
+            });
+            alert("แก้ไขรายละเอียดการจองเรียบร้อยแล้ว");
+            closeEditModal();
+            await loadOnlineData();
+        } catch (error) {
+            alert("เกิดข้อผิดพลาดในการบันทึกการแก้ไข");
+        } finally {
+            btnSave.disabled = false;
+            btnSave.innerText = "บันทึกการเปลี่ยนแปลง";
+        }
     }
 
     async function deleteBooking(id) {
@@ -636,6 +916,7 @@
             try {
                 await fetch(GOOGLE_SCRIPT_URL, {
                     method: "POST",
+                    mode: "no-cors",
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify({ action: "deleteReservation", id: id })
                 });
@@ -651,6 +932,7 @@
         try {
             await fetch(GOOGLE_SCRIPT_URL, {
                 method: "POST",
+                mode: "no-cors",
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
                 body: JSON.stringify({ action: "saveEquipments", equipments: equipments })
             });
