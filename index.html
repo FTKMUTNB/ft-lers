@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FT Laboratory Equipment Reservation System (FT-LERS)</title>
+    <style>
+        :root {
+            --primary-color: #9966CC;
+            --primary-hover: #8352b8;
+            --bg-color: #f8f5fc;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --danger: #d9534f;
+            --warning: #f0ad4e;
+            --success: #5cb85c;
+        }
+
+        body {
+            font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .rules-card {
+            background-color: #fff;
+            border-left: 5px solid var(--primary-color);
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .rules-card h4 { margin-top: 0; color: var(--primary-color); }
+        .rules-card ul { margin-bottom: 0; padding-left: 20px; }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background-color: #e0d0f5;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group { flex: 1; }
+
+        button.btn-submit {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+
+        button.btn-submit:hover { background-color: var(--primary-hover); }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th { background-color: var(--primary-color); color: white; }
+
+        tr:nth-child(even) { background-color: #f9f9f9; }
+
+        .filter-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .badge-frozen { background-color: var(--danger); color: white; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
+        .badge-active { background-color: var(--success); color: white; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
+        
+        .loading-status {
+            text-align: center;
+            color: var(--primary-color);
+            font-weight: bold;
+            padding: 10px;
+        }
+
+        .admin-section { display: none; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>FT Laboratory Equipment Reservation System (FT-LERS)</h1>
+        <p>ระบบจองเครื่องมือวิทยาศาสตร์ สาขา Food Science and Technology (FT) มจพ.</p>
+    </header>
+
+    <div class="rules-card">
+        <h4>ข้อบังคับการจองใช้งานเครื่องมือ</h4>
+        <ul>
+            <li>ต้องจองล่วงหน้าอย่างน้อย <strong>7 วันทำการ</strong></li>
+            <li>กรุณาตรวจดูตารางการจองก่อนทุกครั้ง (ใครจองก่อนมีสิทธิ์ก่อน ไม่รับจองซ้ำซ้อน)</li>
+            <li>หากจองแล้วไม่มาใช้โดยไม่แจ้งล่วงหน้า จะถูกยกเลิกการจองและ<strong>จำกัดสิทธิ์การจองทุกเครื่องมือนาน 1 สัปดาห์</strong></li>
+            <li>เครื่อง <strong>RVA, Texture analyzer และ เครื่องวัดสี Easy match</strong> วันธรรมดาใช้ได้ถึง 16:00 น. และ<strong>ไม่รับจองในวันหยุดเสาร์-อาทิตย์</strong></li>
+            <li>กรุณาปรึกษานักวิทยาศาสตร์หากไม่แน่ใจเกี่ยวกับการใช้งาน</li>
+        </ul>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('booking')">หน้าจองเครื่องมือ & ตารางใช้งาน</button>
+        <button class="tab-btn" onclick="switchTab('admin')">สำหรับผู้ดูแลระบบ (Admin)</button>
+    </div>
+
+    <!-- ส่วนที่ 1: สำหรับนักศึกษา -->
+    <div id="user-tab">
+        <div class="card">
+            <h2>ฟอร์มจองเครื่องมือ</h2>
+            <form id="bookingForm" onsubmit="handleBookingSubmit(event)">
+                <div class="form-group">
+                    <label>ชื่อ-นามสกุล / สาขาวิชา *</label>
+                    <input type="text" id="userName" placeholder="เช่น กมลวรรณ พันปี / FT" required>
+                </div>
+                <div class="form-group">
+                    <label>เบอร์โทรศัพท์สำหรับติดต่อ *</label>
+                    <input type="text" id="userPhone" placeholder="กรอกเบอร์โทรศัพท์" required>
+                </div>
+                <div class="form-group">
+                    <label>เครื่องที่ต้องการจอง (เลือกได้ทีละ 1 เครื่อง) *</label>
+                    <select id="equipmentSelect" required>
+                        <!-- Dynamic Population -->
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>วันที่ต้องการจอง *</label>
+                        <input type="date" id="bookingDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>เวลาเริ่มต้น (ระบบ 24 ชม.) *</label>
+                        <input type="time" id="startTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>เวลาสิ้นสุด (ระบบ 24 ชม.) *</label>
+                        <input type="time" id="endTime" required>
+                    </div>
+                </div>
+                <button type="submit" id="btnSubmitForm" class="btn-submit">ยืนยันการจอง</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>ตารางการใช้งานเครื่องมือ (การจองทั้งหมด)</h2>
+            <div class="filter-container">
+                <div>
+                    <label>มุมมอง:</label>
+                    <select id="viewFilter" onchange="renderSchedule()">
+                        <option value="all">ทั้งหมด</option>
+                        <option value="month">รายเดือน (เดือนนี้)</option>
+                        <option value="week">รายสัปดาห์ (สัปดาห์นี้)</option>
+                    </select>
+                </div>
+                <div>
+                    <label>กรองตามเครื่องมือ:</label>
+                    <select id="eqFilter" onchange="renderSchedule()">
+                        <option value="all">ทุกเครื่องมือ</option>
+                    </select>
+                </div>
+                <div style="margin-left: auto; align-self: flex-end;">
+                    <button onclick="loadOnlineData()" style="padding: 8px 15px; background-color: var(--primary-color); color: white; border: none; border-radius: 4px; cursor: pointer;">🔄 ดึงข้อมูลล่าสุด</button>
+                </div>
+            </div>
+            <div id="loadingText" class="loading-status">กำลังดึงข้อมูลออนไลน์...</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>ผู้จอง / สาขา</th>
+                        <th>เบอร์ติดต่อ</th>
+                        <th>เครื่องมือ</th>
+                        <th>ห้อง</th>
+                        <th>วันที่จอง</th>
+                        <th>เวลา</th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleTableBody">
+                    <!-- Data Rows -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ส่วนที่ 2: Admin Portal -->
+    <div id="admin-tab" class="admin-section">
+        <div id="adminAuthCard" class="card">
+            <h2>เข้าสู่ระบบ Admin</h2>
+            <div class="form-group">
+                <label>รหัสผ่าน</label>
+                <input type="password" id="adminPasswordInput">
+            </div>
+            <button class="btn-submit" onclick="loginAdmin()">ตกลง</button>
+        </div>
+
+        <div id="adminPanel" class="hidden">
+            <div class="card">
+                <h2>การจัดการการจอง (Admin Control)</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ผู้จอง</th>
+                            <th>เครื่องมือ</th>
+                            <th>วันที่</th>
+                            <th>เวลา</th>
+                            <th>การจัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminScheduleBody"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>บริหารจัดการเครื่องมือ (เพิ่ม/ลบ/Freeze เครื่องเสีย)</h2>
+                <form onsubmit="handleAddEquipment(event)" style="margin-bottom: 20px;">
+                    <div class="form-row">
+                        <input type="text" id="newEqName" placeholder="ชื่อเครื่องมือใหม่" required>
+                        <input type="text" id="newEqRoom" placeholder="ห้อง (เช่น 720)" required>
+                        <button type="submit" class="btn-submit" style="width: 200px;">+ เพิ่มเครื่องมือ</button>
+                    </div>
+                </form>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>ชื่อเครื่องมือ</th>
+                            <th>ห้อง</th>
+                            <th>สถานะ</th>
+                            <th>การจัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminEquipmentBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // URL Google Apps Script ของคุณ (ใส่เวอร์ชัน /exec ให้เรียบร้อยแล้ว)
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyDesGzQ1qvtRcgv99XZTaBXpBLsmtJV2NSX0BkISw/exec";
+
+    // รายการเครื่องมือ 50 รายการ
+    let equipments = [
+        {id: 1, name: "เครื่องย่อย+กลั่นโปรตีน", room: "720", isFrozen: false},
+        {id: 2, name: "เครื่องสกัดไขมัน", room: "720", isFrozen: false},
+        {id: 3, name: "Hot air oven 3", room: "720", isFrozen: false},
+        {id: 4, name: "Hot air oven 4", room: "720", isFrozen: false},
+        {id: 5, name: "Texture analyzer", room: "720", isFrozen: false},
+        {id: 6, name: "Vacuum oven", room: "720", isFrozen: false},
+        {id: 7, name: "Homogenizer", room: "720", isFrozen: false},
+        {id: 8, name: "Brookfield 1", room: "720", isFrozen: false},
+        {id: 9, name: "Brookfield 2", room: "720", isFrozen: false},
+        {id: 10, name: "Brookfield 3", room: "720", isFrozen: false},
+        {id: 11, name: "Brookfield 4", room: "720", isFrozen: false},
+        {id: 12, name: "เตาเผา", room: "720", isFrozen: false},
+        {id: 13, name: "เครื่องหาปริมาณน้ำอิสระ (เก่า)", room: "720", isFrozen: false},
+        {id: 14, name: "เครื่องหาปริมาณน้ำอิสระ (ใหม่)", room: "720", isFrozen: false},
+        {id: 15, name: "Moisture balance", room: "720", isFrozen: false},
+        {id: 16, name: "เครื่องวัดความขุ่น", room: "720", isFrozen: false},
+        {id: 17, name: "เครื่องบดสมุนไพร", room: "720", isFrozen: false},
+        {id: 18, name: "เครื่องวัดความหนืดแบบรวดเร็ว (RVA)", room: "720", isFrozen: false},
+        {id: 19, name: "เครื่องวัดสี Easy match", room: "720", isFrozen: false},
+        {id: 20, name: "Ultrasonic cleaner", room: "720", isFrozen: false},
+        {id: 21, name: "Rotary Evaporator 1", room: "720", isFrozen: false},
+        {id: 22, name: "Rotary Evaporator 2", room: "720", isFrozen: false},
+        {id: 23, name: "เครื่องกวนความเร็วสูง 1", room: "720", isFrozen: false},
+        {id: 24, name: "เครื่องกวนความเร็วสูง 2", room: "720", isFrozen: false},
+        {id: 25, name: "เครื่องกวนความเร็วสูง 3", room: "720", isFrozen: false},
+        {id: 26, name: "เครื่อง Centrifuge ควบคุมอุณหภูมิ", room: "720", isFrozen: false},
+        {id: 27, name: "เครื่อง Centrifuge ไม่ควบคุมอุณหภูมิ", room: "720", isFrozen: false},
+        {id: 28, name: "U-V Vis Spectrophotometer", room: "720", isFrozen: false},
+        {id: 29, name: "Spectrophotometer 1", room: "720", isFrozen: false},
+        {id: 30, name: "Spectrophotometer 2", room: "720", isFrozen: false},
+        {id: 31, name: "Spectrophotometer 3", room: "720", isFrozen: false},
+        {id: 32, name: "Spectrophotometer 4", room: "720", isFrozen: false},
+        {id: 33, name: "เครื่องกวน 10 หัว 1", room: "720", isFrozen: false},
+        {id: 34, name: "เครื่องกวน 10 หัว 2", room: "720", isFrozen: false},
+        {id: 35, name: "เครื่องกวน 10 หัว 3", room: "720", isFrozen: false},
+        {id: 36, name: "Tray dryer 1", room: "724", isFrozen: false},
+        {id: 37, name: "Tray dryer 2", room: "724", isFrozen: false},
+        {id: 38, name: "Extruder", room: "724", isFrozen: false},
+        {id: 39, name: "เครื่องกรองสูญญากาศ", room: "724", isFrozen: false},
+        {id: 40, name: "เครื่องบดละเอียด", room: "724", isFrozen: false},
+        {id: 41, name: "เครื่องบดหยาบ (Retsh)", room: "724", isFrozen: false},
+        {id: 42, name: "เครื่องบดหยาบ (Peten)", room: "724", isFrozen: false},
+        {id: 43, name: "เครื่องฆ่าเชื้อแรงดันสูง (Autoclave)", room: "723", isFrozen: false},
+        {id: 44, name: "Hot air oven 1", room: "704", isFrozen: false},
+        {id: 45, name: "Hot air oven 2", room: "704", isFrozen: false},
+        {id: 46, name: "เครื่องย่อย+กลั่นโปรตีน", room: "704", isFrozen: false},
+        {id: 47, name: "Hot air oven 5", room: "803", isFrozen: false},
+        {id: 48, name: "เครื่องทำแห้งแบบระเหิด (Freeze dry)", room: "803", isFrozen: false},
+        {id: 49, name: "เครื่องเขย่าตะแกรงร่อน", room: "803", isFrozen: false},
+        {id: 50, name: "พิเศษ", room: "xxx", isFrozen: false}
+    ];
+
+    let reservations = [];
+
+    window.onload = function() {
+        populateEquipmentDropdowns();
+        loadOnlineData();
+    };
+
+    async function loadOnlineData() {
+        document.getElementById('loadingText').style.display = 'block';
+        try {
+            const response = await fetch(GOOGLE_SCRIPT_URL);
+            const data = await response.json();
+            
+            if (data.reservations) {
+                reservations = data.reservations;
+            }
+            if (data.equipments && data.equipments.length > 0) {
+                equipments = data.equipments;
+                populateEquipmentDropdowns();
+            }
+
+            renderSchedule();
+            if(!document.getElementById('adminPanel').classList.contains('hidden')) {
+                renderAdminView();
+            }
+        } catch (error) {
+            console.error("Fetch Error:", error);
+            alert("ไม่สามารถดึงข้อมูลออนไลน์ได้ กรุณาตรวจสอบการตั้งค่า Deploy เป็น Anyone (ทุกคน)");
+        } finally {
+            document.getElementById('loadingText').style.display = 'none';
+        }
+    }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        if(tab === 'booking') {
+            document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            document.getElementById('user-tab').style.display = 'block';
+            document.getElementById('admin-tab').style.display = 'none';
+        } else {
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            document.getElementById('user-tab').style.display = 'none';
+            document.getElementById('admin-tab').style.display = 'block';
+        }
+    }
+
+    function populateEquipmentDropdowns() {
+        const select = document.getElementById('equipmentSelect');
+        const filterSelect = document.getElementById('eqFilter');
+        select.innerHTML = '';
+        filterSelect.innerHTML = '<option value="all">ทุกเครื่องมือ</option>';
+
+        equipments.forEach(eq => {
+            if (!eq.isFrozen) {
+                let opt = document.createElement('option');
+                opt.value = eq.id;
+                opt.innerText = `[ห้อง ${eq.room}] ${eq.name}`;
+                select.appendChild(opt);
+            }
+            let filterOpt = document.createElement('option');
+            filterOpt.value = eq.id;
+            filterOpt.innerText = `${eq.name} (ห้อง ${eq.room})`;
+            filterSelect.appendChild(filterOpt);
+        });
+    }
+
+    function addWorkingDays(startDate, days) {
+        let curDate = new Date(startDate);
+        let added = 0;
+        while (added < days) {
+            curDate.setDate(curDate.getDate() + 1);
+            if (curDate.getDay() !== 0 && curDate.getDay() !== 6) {
+                added++;
+            }
+        }
+        return curDate;
+    }
+
+    async function handleBookingSubmit(e) {
+        e.preventDefault();
+
+        const name = document.getElementById('userName').value;
+        const phone = document.getElementById('userPhone').value;
+        const eqId = parseInt(document.getElementById('equipmentSelect').value);
+        const bookDateStr = document.getElementById('bookingDate').value;
+        const bookDate = new Date(bookDateStr);
+        const startTime = document.getElementById('startTime').value;
+        const endTime = document.getElementById('endTime').value;
+
+        const eq = equipments.find(item => item.id === eqId);
+
+        // 1. ตรวจสอบจองล่วงหน้า 7 วันทำการ
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        const minDate = addWorkingDays(today, 7);
+        if (bookDate < minDate) {
+            alert("เงื่อนไขผิดพลาด: ต้องทำการจองล่วงหน้าอย่างน้อย 7 วันทำการ");
+            return;
+        }
+
+        // 2. เงื่อนไขเครื่องพิเศษ
+        const isSpecialEq = /RVA|Texture analyzer|Easy match/i.test(eq.name);
+        const dayOfWeek = bookDate.getDay();
+
+        if (isSpecialEq) {
+            if (dayOfWeek === 0 || dayOfWeek === 6) {
+                alert(`เครื่องมือ "${eq.name}" ไม่เปิดให้จองในวันหยุดเสาร์-อาทิตย์`);
+                return;
+            }
+            if (endTime > "16:00") {
+                alert(`เครื่องมือ "${eq.name}" สามารถใช้งานได้ไม่เกิน 16:00 น. ในวันธรรมดา`);
+                return;
+            }
+        }
+
+        if (startTime >= endTime) {
+            alert("เวลาเริ่มต้นต้องก่อนเวลาสิ้นสุด");
+            return;
+        }
+
+        // 3. ตรวจสอบจองซ้ำ
+        const isOverlap = reservations.some(res => {
+            if (res.equipmentId === eqId && res.date === bookDateStr) {
+                return (startTime < res.endTime && endTime > res.startTime);
+            }
+            return false;
+        });
+
+        if (isOverlap) {
+            alert("ช่วงเวลาดังกล่าวมีผู้ใช้งานจองเครื่องมือนี้ไว้แล้ว กรุณาเลือกช่วงเวลาอื่น");
+            return;
+        }
+
+        const btnSubmit = document.getElementById('btnSubmitForm');
+        btnSubmit.disabled = true;
+        btnSubmit.innerText = "กำลังบันทึกข้อมูลออนไลน์...";
+
+        const newBooking = {
+            action: "addReservation",
+            id: Date.now(),
+            timestamp: new Date().toLocaleString('th-TH'),
+            name,
+            phone,
+            equipmentId: eq.id,
+            eqName: eq.name,
+            room: eq.room,
+            date: bookDateStr,
+            startTime,
+            endTime
+        };
+
+        try {
+            await fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(newBooking)
+            });
+
+            alert("ลงทะเบียนการจองสำเร็จ! ข้อมูลถูกบันทึกขึ้นระบบออนไลน์เรียบร้อยแล้ว");
+            document.getElementById('bookingForm').reset();
+            await loadOnlineData();
+        } catch (error) {
+            console.error("Save error:", error);
+            alert("เกิดข้อผิดพลาดในการบันทึกข้อมูลไปยัง Server ออนไลน์");
+        } finally {
+            btnSubmit.disabled = false;
+            btnSubmit.innerText = "ยืนยันการจอง";
+        }
+    }
+
+    function renderSchedule() {
+        const tbody = document.getElementById('scheduleTableBody');
+        const viewFilter = document.getElementById('viewFilter').value;
+        const eqFilter = document.getElementById('eqFilter').value;
+        tbody.innerHTML = '';
+
+        let filtered = reservations.filter(res => {
+            if (eqFilter !== 'all' && res.equipmentId != eqFilter) return false;
+            
+            const resDate = new Date(res.date);
+            const now = new Date();
+
+            if (viewFilter === 'month') {
+                return resDate.getMonth() === now.getMonth() && resDate.getFullYear() === now.getFullYear();
+            } else if (viewFilter === 'week') {
+                const firstDayOfWeek = new Date(now.setDate(now.getDate() - now.getDay()));
+                const lastDayOfWeek = new Date(firstDayOfWeek);
+                lastDayOfWeek.setDate(lastDayOfWeek.getDate() + 6);
+                return resDate >= firstDayOfWeek && resDate <= lastDayOfWeek;
+            }
+            return true;
+        });
+
+        filtered.sort((a,b) => b.id - a.id);
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">ไม่พบข้อมูลการจอง</td></tr>';
+            return;
+        }
+
+        filtered.forEach(res => {
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${res.timestamp}</td>
+                <td>${res.name}</td>
+                <td>${res.phone}</td>
+                <td>${res.eqName}</td>
+                <td>${res.room}</td>
+                <td>${res.date}</td>
+                <td>${res.startTime} - ${res.endTime} น.</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function loginAdmin() {
+        const pass = document.getElementById('adminPasswordInput').value;
+        if (pass === 'admin712/6') {
+            document.getElementById('adminAuthCard').style.display = 'none';
+            document.getElementById('adminPanel').classList.remove('hidden');
+            renderAdminView();
+        } else {
+            alert('รหัสผ่านไม่ถูกต้อง');
+        }
+    }
+
+    function renderAdminView() {
+        const adminSubBody = document.getElementById('adminScheduleBody');
+        adminSubBody.innerHTML = '';
+        reservations.forEach(res => {
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${res.name} (${res.phone})</td>
+                <td>${res.eqName} (ห้อง ${res.room})</td>
+                <td>${res.date}</td>
+                <td>${res.startTime} - ${res.endTime}</td>
+                <td>
+                    <button onclick="deleteBooking(${res.id})" style="color:red; cursor:pointer;">ลบการจอง</button>
+                </td>
+            `;
+            adminSubBody.appendChild(tr);
+        });
+
+        const adminEqBody = document.getElementById('adminEquipmentBody');
+        adminEqBody.innerHTML = '';
+        equipments.forEach(eq => {
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${eq.id}</td>
+                <td>${eq.name}</td>
+                <td>${eq.room}</td>
+                <td>${eq.isFrozen ? '<span class="badge-frozen">ระงับ (เสีย)</span>' : '<span class="badge-active">พร้อมใช้งาน</span>'}</td>
+                <td>
+                    <button onclick="toggleFreezeEquipment(${eq.id})" style="cursor:pointer;">${eq.isFrozen ? 'ปลดระงับ' : 'Freeze (เสีย)'}</button>
+                    <button onclick="deleteEquipment(${eq.id})" style="color:red; cursor:pointer;">ลบเครื่องมือ</button>
+                </td>
+            `;
+            adminEqBody.appendChild(tr);
+        });
+    }
+
+    async function deleteBooking(id) {
+        if(confirm('ต้องการลบรายการจองนี้ออกจากระบบออนไลน์ใช่หรือไม่?')) {
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "deleteReservation", id: id })
+                });
+                alert("ลบการจองสำเร็จ");
+                await loadOnlineData();
+            } catch (error) {
+                alert("เกิดข้อผิดพลาดในการลบการจองออนไลน์");
+            }
+        }
+    }
+
+    async function syncEquipmentsOnline() {
+        try {
+            await fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action: "saveEquipments", equipments: equipments })
+            });
+            populateEquipmentDropdowns();
+            renderAdminView();
+        } catch (error) {
+            alert("ไม่สามารถบันทึกข้อมูลเครื่องมือออนไลน์ได้");
+        }
+    }
+
+    function handleAddEquipment(e) {
+        e.preventDefault();
+        const name = document.getElementById('newEqName').value;
+        const room = document.getElementById('newEqRoom').value;
+        const newEq = {
+            id: Date.now(),
+            name,
+            room,
+            isFrozen: false
+        };
+        equipments.push(newEq);
+        syncEquipmentsOnline();
+        document.getElementById('newEqName').value = '';
+        document.getElementById('newEqRoom').value = '';
+    }
+
+    function toggleFreezeEquipment(id) {
+        let eq = equipments.find(e => e.id === id);
+        if(eq) {
+            eq.isFrozen = !eq.isFrozen;
+            syncEquipmentsOnline();
+        }
+    }
+
+    function deleteEquipment(id) {
+        if(confirm('ต้องการลบรายการเครื่องมือนี้ใช่หรือไม่?')) {
+            equipments = equipments.filter(e => e.id !== id);
+            syncEquipmentsOnline();
+        }
+    }
+</script>
+</body>
+</html>
